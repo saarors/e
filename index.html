@@ -437,6 +437,8 @@
       }
     }
   </style>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+
 </head>
 <body>
 
@@ -527,7 +529,9 @@
             <label for="message-text">הודעה לאופק:</label>
             <textarea id="message-text" placeholder="כתבו כאן במה תרצו להתמקד או מתי נוח לכם לקבוע שיעור..." required></textarea>
           </div>
-
+<div class="form-group" style="display: flex; justify-content: center; margin-top: 1.5rem;">
+  <div class="cf-turnstile" data-sitekey="YOUR_SITE_KEY" data-theme="light"></div>
+</div>
           <button type="submit" class="whatsapp-submit">
             <span>שליחת ההודעה בוואטסאפ</span>
           </button>
@@ -553,26 +557,39 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function handleWhatsAppSend(e) {
-      e.preventDefault();
+function handleWhatsAppSend(e) {
+  e.preventDefault();
 
-      const name = document.getElementById('sender-name').value.trim();
-      const grade = document.getElementById('student-grade').value.trim();
-      const type = document.getElementById('lesson-type').value;
-      const msg = document.getElementById('message-text').value.trim();
+  // בדיקה שהמשתמש השלים את אימות Turnstile
+  const turnstileResponse = document.querySelector('[name="cf-turnstile-response"]')?.value;
+  if (!turnstileResponse) {
+    alert('נא להשלים את אימות האבטחה לפני שליחת ההודעה.');
+    return;
+  }
 
-      const fullMessage = `היי אופק! קוראים לי ${name}.\nכיתה/רמה: ${grade}\nסוג שיעור: ${type}\nהודעה: ${msg}\n(לגבי שיעור פרטי ב-60 ש"ח)`;
+  const name = document.getElementById('sender-name').value.trim();
+  const grade = document.getElementById('student-grade').value.trim();
+  const type = document.getElementById('lesson-type').value;
+  const msg = document.getElementById('message-text').value.trim();
 
-      const whatsappUrl = `https://wa.me/${PHONE_NUMBER}?text=${encodeURIComponent(fullMessage)}`;
+  const fullMessage = `היי אופק! קוראים לי ${name}.\nכיתה/רמה: ${grade}\nסוג שיעור: ${type}\nהודעה: ${msg}\n(לגבי שיעור פרטי ב-60 ש"ח)`;
 
-      const resultBox = document.getElementById('result-box');
-      const waLink = document.getElementById('wa-link');
+  const whatsappUrl = `https://wa.me/${PHONE_NUMBER}?text=${encodeURIComponent(fullMessage)}`;
 
-      waLink.href = whatsappUrl;
-      resultBox.style.display = 'block';
+  const resultBox = document.getElementById('result-box');
+  const waLink = document.getElementById('wa-link');
 
-      window.open(whatsappUrl, '_blank');
-    }
+  waLink.href = whatsappUrl;
+  resultBox.style.display = 'block';
+
+  window.open(whatsappUrl, '_blank');
+  
+  // איפוס האימות למקרה שהמשתמש ירצה לשלוח הודעה נוספת
+  if (typeof turnstile !== 'undefined') {
+    turnstile.reset();
+  }
+}
+
   </script>
 </body>
 </html>
